@@ -1223,3 +1223,6 @@ html[lang="ne"] .blog-article-content figure.farm-inline-image figcaption {font-
 .hero-background-html::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 35, 22, 0.83) 0%, rgba(13, 35, 22, 0.56) 48%, rgba(13, 35, 22, 0.1) 100%); pointer-events: none; }
 @media (max-width: 800px) { .hero-background-html .hero-image { object-position: 58% center; } }
 @media (max-width: 520px) { .hero-background-html .hero-image { object-position: 60% center; } }
+
+/* Stage 25B: accessible secondary text on light backgrounds. */
+:root { --muted: #536257; }
