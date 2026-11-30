@@ -9,5 +9,8 @@ export async function onRequest(context) {
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   if (new URL(context.request.url).pathname.startsWith('/api/admin/')) headers.set('Cache-Control', 'no-store');
   if (!production || /^\/(?:admin|api)(?:\/|$)/.test(url.pathname)) headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (!production && (headers.get('Content-Type') || '').includes('text/html')) {
+    headers.set('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com; connect-src 'self' https://api.cloudinary.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+  }
   return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
 }
