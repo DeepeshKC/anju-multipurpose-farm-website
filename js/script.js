@@ -1,3 +1,7 @@
+// Activate non-blocking font stylesheets without inline event handlers.
+document.querySelectorAll('link[data-async-font]').forEach(link => {
+  link.media = 'all';
+});
 
 const menuToggle = document.getElementById("menu-toggle");
 const navLinks = document.getElementById("nav-links");
