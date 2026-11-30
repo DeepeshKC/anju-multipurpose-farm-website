@@ -1006,7 +1006,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 .contact-section > p a { color: #f7f3e9; text-decoration: underline; text-underline-offset: 4px; }
 .contact-section > p a:hover { color: var(--yellow); }
 
-.blog-article-content figure.farm-inline-image{margin:2rem 0}.blog-article-content figure.farm-inline-image img{display:block;max-width:100%;height:auto;border-radius:6px}.blog-article-content figure.farm-inline-image figcaption{font-size:.9rem;color:#586052;margin-top:.5rem}
+.blog-article-content figure.farm-inline-image{margin:2rem 0}.blog-article-content figure.farm-inline-image img{display:block;max-width:100%;height:auto;border-radius:6px}.blog-article-content figure.farm-inline-image figcaption{font-size:.9rem;color:#536257;opacity:1;margin-top:.5rem}
 
 /* Staging visual media picker and article image controls */
 .cms-image-dialog { border:1px solid #ccc;border-radius:12px;padding:0;width:min(760px,95vw);max-height:90vh; }
