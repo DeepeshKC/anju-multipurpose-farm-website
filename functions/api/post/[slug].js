@@ -86,6 +86,7 @@ export async function onRequestGet({ env, params, request }) {
           social_image: coverUrl,
           image_dimensions: imageDimensions,
           featured_alt: (useNepali ? cover?.alt_ne : cover?.alt_en) || "",
+          featured_caption: (useNepali ? cover?.caption_ne : cover?.caption_en) || "",
           fallback: language === 'ne' && !useNepali,
           has_nepali_publication: cms.nepali_title !== null && cms.nepali_content !== null,
           author: typeof doc.author === "string" ? doc.author : "",

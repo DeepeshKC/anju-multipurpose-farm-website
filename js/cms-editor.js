@@ -525,7 +525,7 @@ updateWordCount();
           $image('alt').value=(ne?item.alt_ne:item.alt_en)||'';
           $image('caption').value=(ne?item.caption_ne:item.caption_en)||'';
         });
-        if(item.id===selectedId) tile.click();
+        if(item.id===selectedId) { chosenMedia=item; tile.classList.add('selected'); }
       }
       if(!(data.items||[]).length) imageStatus('No images uploaded yet. Choose a file above.');
     }
@@ -691,8 +691,17 @@ updateWordCount();
     featuredBox.innerHTML = '<legend>Featured image</legend><p>Choose the cover photograph for this language. It is separate from inline images.</p><button type="button" data-choose>Choose photograph</button> <button type="button" data-remove>Remove</button><p data-status></p><img data-preview hidden style="width:100%;max-width:480px;height:auto">';
     titleField.parentElement.after(featuredBox);
     const coverPreview=featuredBox.querySelector('[data-preview]');
+    const coverFields = {};
+    for (const lang of ['en','ne']) {
+      const label=document.createElement('label');
+      label.textContent=lang==='en'?'Featured caption (English)':'Featured caption (Nepali)';
+      const field=document.createElement('input');field.type='text';field.maxLength=500;field.lang=lang;
+      label.append(field);featuredBox.append(label);coverFields[lang]=field;
+      field.addEventListener('input',()=>{if(featured)featured['caption_'+lang]=field.value;});
+    }
     function setFeatured(value){
-      featured=value || null;
+      featured=value ? {...value} : null;
+      for(const lang of ['en','ne']){coverFields[lang].value=featured?.['caption_'+lang]||'';coverFields[lang].disabled=!featured;}
       coverPreview.hidden=!featured;
       if(featured){coverPreview.src=featured.src;coverPreview.alt=featured.alt_en||'';}else coverPreview.removeAttribute('src');
       featuredBox.querySelector('[data-remove]').disabled=!featured;
@@ -708,7 +717,7 @@ updateWordCount();
       document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
       try{const data=await getJSON('/api/admin/media');for(const m of data.items||[]){
         const b=document.createElement('button');b.type='button';b.className='cms-image-tile';const img=document.createElement('img');img.src=m.secure_url;img.alt=m.alt_en||'Photograph';img.loading='lazy';b.append(img,document.createTextNode('Photo #'+m.id));gallery.append(b);
-        b.onclick=()=>{setFeatured({mediaId:m.id,src:m.secure_url,alt_en:m.alt_en,alt_ne:m.alt_ne});dialog.close();};
+        b.onclick=()=>{setFeatured({mediaId:m.id,src:m.secure_url,alt_en:m.alt_en,alt_ne:m.alt_ne,caption_en:m.caption_en||"",caption_ne:m.caption_ne||""});dialog.close();};
       }if(!gallery.children.length)gallery.textContent='No photographs available.';}catch(e){gallery.textContent=e.message;}
     };
     setFeatured(null);
@@ -808,6 +817,13 @@ updateWordCount();
       })[character]);
     }
 
+    function previewCover(cover, language) {
+      if (!cover || !/^https:\/\/res\.cloudinary\.com\/[a-zA-Z0-9_-]+\/image\/upload\//.test(cover.src || '')) return '';
+      const caption=cover[language==='ne'?'caption_ne':'caption_en']||'';
+      const img=`<img style="width:100%;height:auto" src="${escapePreviewText(cover.src)}" alt="${escapePreviewText((language==='ne'?cover.alt_ne:cover.alt_en)||'')}">`;
+      return caption ? `<figure style="margin:0 0 1.5rem">${img}<figcaption style="text-align:center;color:#586052;font-size:16px">${escapePreviewText(caption)}</figcaption></figure>` : img;
+    }
+
     function previewArticle() {
       if (form.hidden || saving || loading || submittingReview || publishing) return;
       const language = editingLanguage === 'ne' ? 'ne' : 'en';
@@ -828,7 +844,7 @@ h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2;margin:12px 0 20px}.preview-
 .farm-inline-image{box-sizing:border-box;max-width:100%;width:var(--farm-width,100%);margin:1.5rem auto;text-align:center;clear:both}.farm-inline-image img{display:block;width:100%;height:auto}.farm-inline-image figcaption{font-size:.9rem;color:#586052}.farm-image-window{overflow:hidden}.farm-wrap-left{float:left;clear:left;max-width:48%;margin:0 1.4rem 1rem 0}.farm-wrap-right{float:right;clear:right;max-width:48%;margin:0 0 1rem 1.4rem}.farm-wrap-none{float:none}.farm-align-left{margin-left:0;margin-right:auto}.farm-align-right{margin-left:auto;margin-right:0}.farm-inline-image:not([style*="--farm-crop:100%"]) .farm-image-window{aspect-ratio:4/3}.farm-inline-image:not([style*="--farm-crop:100%"]) .farm-image-window img{height:100%;object-fit:cover;object-position:var(--farm-crop-x,50%) var(--farm-crop-y,50%)}
 html[lang="ne"] main{font-family:"Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;font-size:19px;line-height:1.9}html[lang="ne"] .excerpt{font-size:19px}html[lang="ne"] h1{line-height:1.4}html[lang="ne"] .article h2{font-size:28px;line-height:1.4}html[lang="ne"] .farm-inline-image figcaption{font-size:16px;line-height:1.7}</style>${language === 'ne' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap">' : ''}</head><body><header>DRAFT PREVIEW — NOT PUBLISHED · ${language === 'ne' ? 'NEPALI' : 'ENGLISH'}</header>
 <main><div class="category">${category}</div><h1>${title}</h1><p class="preview-byline">${language === "ne" ? "लेखक: " : "By "}${escapePreviewText(authorField.value.trim() || (language === "ne" ? "अञ्जु बहुउद्देश्यीय कृषि फार्म" : "Anju Multipurpose Agriculture Farm"))}</p><p class="excerpt">${excerpt}</p>
-${featured ? `<img style="width:100%;height:auto" src="${escapePreviewText(featured.src)}" alt="${escapePreviewText((language==='ne'?featured.alt_ne:featured.alt_en)||'')}">` : ''}<div class="article">${content}</div></main></body></html>`;
+${previewCover(featured, language)}<div class="article">${content}</div></main></body></html>`;
       const blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
       const tab = window.open(blobUrl, '_blank');
       if (tab) tab.opener = null;
@@ -853,7 +869,7 @@ ${featured ? `<img style="width:100%;height:auto" src="${escapePreviewText(featu
         const doc = typeof saved.content_json === 'string' ? JSON.parse(saved.content_json) : saved.content_json;
         const content = previewJsonHtml(doc);
         const html = `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Saved Draft Preview — ${title}</title>
-<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#252c24;font:17px/1.75 Georgia,serif}header{padding:12px 5%;background:#6b342d;color:white;font:600 13px/1.4 Arial,sans-serif;letter-spacing:.06em}main{max-width:850px;margin:44px auto;padding:0 24px 80px}.category{font:600 12px/1.5 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7c6251}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2;margin:12px 0 20px}.preview-byline{font:16px/1.5 Arial,sans-serif;color:#586052;margin:0 0 16px}.excerpt{font-size:1.15rem;color:#586052}.article{margin-top:32px}.article p{margin:1em 0}.article h2,.article h3,.article h4{line-height:1.3}.article blockquote{border-left:4px solid #9b7453;padding-left:18px}.farm-inline-image{box-sizing:border-box;max-width:100%;width:var(--farm-width,100%);margin:1.5rem auto;text-align:center;clear:both}.farm-inline-image img{display:block;width:100%;height:auto;transform:rotate(var(--farm-rotation,0deg))}.farm-inline-image figcaption{font-size:.9rem;color:#586052}.farm-image-window{overflow:hidden}.farm-wrap-left{float:left;clear:left;max-width:48%;margin:0 1.4rem 1rem 0}.farm-wrap-right{float:right;clear:right;max-width:48%;margin:0 0 1rem 1.4rem}.farm-align-left{margin-left:0;margin-right:auto}.farm-align-right{margin-left:auto;margin-right:0}.farm-inline-image:not([style*="--farm-crop:100%"]) .farm-image-window{aspect-ratio:4/3}.farm-inline-image:not([style*="--farm-crop:100%"]) .farm-image-window img{height:100%;object-fit:cover;object-position:var(--farm-crop-x,50%) var(--farm-crop-y,50%)}html[lang="ne"] main{font-family:"Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;font-size:19px;line-height:1.9}html[lang="ne"] .excerpt{font-size:19px}html[lang="ne"] h1{line-height:1.4}html[lang="ne"] .article h2{font-size:28px;line-height:1.4}html[lang="ne"] .farm-inline-image figcaption{font-size:16px;line-height:1.7}</style>${language === 'ne' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap">' : ''}</head><body><header>SAVED DRAFT PREVIEW · 23E.2 · ${language === 'ne' ? 'NEPALI' : 'ENGLISH'} · NOT PUBLISHED BY THIS ACTION</header><main><div class="category">${category}</div><h1>${title}</h1><p class="preview-byline">${language === "ne" ? "लेखक: " : "By "}${escapePreviewText(doc.author || (language === 'ne' ? 'अञ्जु बहुउद्देश्यीय कृषि फार्म' : 'Anju Multipurpose Agriculture Farm'))}</p><p class="excerpt">${excerpt}</p><div class="article">${content}</div></main></body></html>`;
+<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#252c24;font:17px/1.75 Georgia,serif}header{padding:12px 5%;background:#6b342d;color:white;font:600 13px/1.4 Arial,sans-serif;letter-spacing:.06em}main{max-width:850px;margin:44px auto;padding:0 24px 80px}.category{font:600 12px/1.5 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7c6251}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2;margin:12px 0 20px}.preview-byline{font:16px/1.5 Arial,sans-serif;color:#586052;margin:0 0 16px}.excerpt{font-size:1.15rem;color:#586052}.article{margin-top:32px}.article p{margin:1em 0}.article h2,.article h3,.article h4{line-height:1.3}.article blockquote{border-left:4px solid #9b7453;padding-left:18px}.farm-inline-image{box-sizing:border-box;max-width:100%;width:var(--farm-width,100%);margin:1.5rem auto;text-align:center;clear:both}.farm-inline-image img{display:block;width:100%;height:auto;transform:rotate(var(--farm-rotation,0deg))}.farm-inline-image figcaption{font-size:.9rem;color:#586052}.farm-image-window{overflow:hidden}.farm-wrap-left{float:left;clear:left;max-width:48%;margin:0 1.4rem 1rem 0}.farm-wrap-right{float:right;clear:right;max-width:48%;margin:0 0 1rem 1.4rem}.farm-align-left{margin-left:0;margin-right:auto}.farm-align-right{margin-left:auto;margin-right:0}.farm-inline-image:not([style*="--farm-crop:100%"]) .farm-image-window{aspect-ratio:4/3}.farm-inline-image:not([style*="--farm-crop:100%"]) .farm-image-window img{height:100%;object-fit:cover;object-position:var(--farm-crop-x,50%) var(--farm-crop-y,50%)}html[lang="ne"] main{font-family:"Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;font-size:19px;line-height:1.9}html[lang="ne"] .excerpt{font-size:19px}html[lang="ne"] h1{line-height:1.4}html[lang="ne"] .article h2{font-size:28px;line-height:1.4}html[lang="ne"] .farm-inline-image figcaption{font-size:16px;line-height:1.7}</style>${language === 'ne' ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap">' : ''}</head><body><header>SAVED DRAFT PREVIEW · 23E.2 · ${language === 'ne' ? 'NEPALI' : 'ENGLISH'} · NOT PUBLISHED BY THIS ACTION</header><main><div class="category">${category}</div><h1>${title}</h1><p class="preview-byline">${language === "ne" ? "लेखक: " : "By "}${escapePreviewText(doc.author || (language === 'ne' ? 'अञ्जु बहुउद्देश्यीय कृषि फार्म' : 'Anju Multipurpose Agriculture Farm'))}</p><p class="excerpt">${excerpt}</p>${previewCover(doc.featuredImage, language)}<div class="article">${content}</div></main></body></html>`;
         const url = URL.createObjectURL(new Blob([html], {type:'text/html'}));
         const tab = window.open(url, '_blank');
         if (tab) tab.opener = null;

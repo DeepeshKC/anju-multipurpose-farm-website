@@ -105,10 +105,27 @@ function updateLanguageButton(language) {
   languageToggle.setAttribute(
     "aria-label",
     isEnglish
-      ? "Switch to Nepali"
-      : "Switch to English"
+      ? "नेपाली — Switch to Nepali"
+      : "English — अङ्ग्रेजीमा बदल्नुहोस्"
   );
 }
+
+function updateNavigationLabel() {
+  if (!menuToggle || !navLinks) return;
+  menuToggle.setAttribute("aria-controls", navLinks.id);
+  const open = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-label", currentLanguage === "ne"
+    ? (open ? "नेभिगेसन बन्द गर्नुहोस्" : "नेभिगेसन खोल्नुहोस्")
+    : (open ? "Close navigation" : "Open navigation"));
+}
+
+// Keep the live region mounted before user-initiated language changes.
+const languageStatus = document.createElement("div");
+languageStatus.setAttribute("role", "status");
+languageStatus.setAttribute("aria-live", "polite");
+languageStatus.setAttribute("aria-atomic", "true");
+languageStatus.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+document.body.appendChild(languageStatus);
 
 function updatePageTitle(language) {
   const page = getPage();
@@ -189,6 +206,7 @@ function setLanguage(language) {
   });
 
   updateLanguageButton(language);
+  updateNavigationLabel();
   updatePageTitle(language);
   updateArticleURL(language);
 
@@ -210,6 +228,10 @@ if (languageToggle) {
       currentLanguage === "en" ? "ne" : "en";
 
     setLanguage(nextLanguage);
+    languageStatus.lang = nextLanguage;
+    languageStatus.textContent = nextLanguage === "ne"
+      ? "वेबसाइटको भाषा नेपालीमा बदलियो।"
+      : "Website language switched to English.";
   });
 }
 
@@ -223,10 +245,7 @@ if (menuToggle && navLinks) {
       String(isOpen)
     );
 
-    menuToggle.setAttribute(
-      "aria-label",
-      isOpen ? "Close navigation" : "Open navigation"
-    );
+    updateNavigationLabel();
   });
 
   // Close the mobile menu after a navigation link is selected.
@@ -239,10 +258,7 @@ if (menuToggle && navLinks) {
         "false"
       );
 
-      menuToggle.setAttribute(
-        "aria-label",
-        "Open navigation"
-      );
+      updateNavigationLabel();
     });
   });
 }

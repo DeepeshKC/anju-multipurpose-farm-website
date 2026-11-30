@@ -1006,7 +1006,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 .contact-section > p a { color: #f7f3e9; text-decoration: underline; text-underline-offset: 4px; }
 .contact-section > p a:hover { color: var(--yellow); }
 
-.blog-article-content figure.farm-inline-image{margin:2rem 0}.blog-article-content figure.farm-inline-image img{display:block;max-width:100%;height:auto;border-radius:6px}.blog-article-content figure.farm-inline-image figcaption{font-size:.9rem;color:#586052;margin-top:.5rem}
+.blog-article-content figure.farm-inline-image{margin:2rem 0}.blog-article-content figure.farm-inline-image img{display:block;max-width:100%;height:auto;border-radius:6px}.blog-article-content figure.farm-inline-image figcaption{font-size:.9rem;color:#536257;opacity:1;margin-top:.5rem}
 
 /* Staging visual media picker and article image controls */
 .cms-image-dialog { border:1px solid #ccc;border-radius:12px;padding:0;width:min(760px,95vw);max-height:90vh; }
@@ -1180,6 +1180,7 @@ body:has(#cms-section:not([hidden])) main {max-width:1480px;width:min(96%,1480px
 }
 
 .blog-featured-image{display:block;width:100%;height:auto;margin:0 0 1.5rem;border-radius:8px}.blog-card .blog-featured-image{aspect-ratio:16/9;object-fit:cover}
+.blog-featured-figure{margin:0 0 1.5rem}.blog-featured-figure .blog-featured-image{margin-bottom:.5rem}.blog-featured-figure figcaption{text-align:center;color:#536257;font-size:16px;line-height:1.7}
 
 /* Featured image controls, scoped to the CMS. */
 .cms-cover-settings{border:1px solid #d6ded3;border-radius:12px;padding:18px;margin:16px 0;min-width:0;background:#fff}
@@ -1223,3 +1224,6 @@ html[lang="ne"] .blog-article-content figure.farm-inline-image figcaption {font-
 .hero-background-html::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 35, 22, 0.83) 0%, rgba(13, 35, 22, 0.56) 48%, rgba(13, 35, 22, 0.1) 100%); pointer-events: none; }
 @media (max-width: 800px) { .hero-background-html .hero-image { object-position: 58% center; } }
 @media (max-width: 520px) { .hero-background-html .hero-image { object-position: 60% center; } }
+
+/* Stage 25B: accessible secondary text on light backgrounds. */
+:root { --muted: #536257; }
