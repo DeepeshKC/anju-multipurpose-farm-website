@@ -232,20 +232,7 @@
   <script type="module" src="../js/cms-editor.js?v=25g5"></script>
   <link rel="stylesheet" href="../css/cms-media.css">
   <script type="module" src="../js/cms-media.js"></script>
-  <script>
-    // Admin dashboard should open at the beginning, not a restored lower section.
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    // Reset after initial layout; do not reset when saving or navigating inside the CMS.
-    let initialScrollReset = false;
-    function resetInitialScroll() {
-      if (initialScrollReset || location.hash) return;
-      initialScrollReset = true;
-      window.scrollTo(0, 0);
-      requestAnimationFrame(() => window.scrollTo(0, 0));
-    }
-    window.addEventListener('load', resetInitialScroll, { once: true });
-    window.addEventListener('pageshow', resetInitialScroll, { once: true });
-  </script>
+  <script src="../js/admin-scroll.js"></script>
 </head>
 
 <body>
@@ -512,25 +499,7 @@
           <p id="cms-trash-status" role="status" aria-live="polite" class="cms-recovery-status"></p>
         </section>
       </section>
-      <script>
-        (() => {
-          const tabs = [document.getElementById('cms-recovery-photos-tab'), document.getElementById('cms-recovery-articles-tab')];
-          const panels = [document.getElementById('cms-media-trash-panel'), document.getElementById('cms-trash-panel')];
-          function activate(index, focus = false) {
-            tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; panels[i].hidden = i !== index; });
-            if (focus) tabs[index].focus();
-          }
-          tabs.forEach((tab, i) => {
-            tab.addEventListener('click', () => activate(i));
-            tab.addEventListener('keydown', event => {
-              if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-              event.preventDefault();
-              activate(event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (i + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
-            });
-          });
-          activate(0);
-        })();
-      </script>
+      <script src="../js/admin-recovery-tabs.js"></script>
       <!-- English draft form -->
 
       <form id="cms-form" hidden>
