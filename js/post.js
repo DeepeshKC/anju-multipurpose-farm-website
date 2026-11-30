@@ -294,7 +294,8 @@ function renderPost() {
   }
 
   if (/^https:\/\/res\.cloudinary\.com\/[a-zA-Z0-9_-]+\/image\/upload\/[a-zA-Z0-9_./-]+$/.test(p.social_image || '')) {
-    const cover=document.createElement('img');cover.className='blog-featured-image';for (const [key,value] of Object.entries(deliveryAttrs(p.social_image,p.image_dimensions,true))) cover.setAttribute(key,value);cover.alt=p.featured_alt||'';article.append(cover);
+    const cover=document.createElement('img');cover.className='blog-featured-image';for (const [key,value] of Object.entries(deliveryAttrs(p.social_image,p.image_dimensions,true))) cover.setAttribute(key,value);cover.alt=p.featured_alt||'';
+    if(p.featured_caption){const figure=document.createElement('figure');figure.className='blog-featured-figure';const caption=document.createElement('figcaption');caption.textContent=p.featured_caption;figure.append(cover,caption);article.append(figure);}else article.append(cover);
   }
   article.append(content);
 }
