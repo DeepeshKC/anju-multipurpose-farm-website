@@ -1,10 +1,11 @@
 
 import {reply,sameOrigin,safeJson,sessionCookie} from '../../_shared.js';
+import {passwordConfigured,verifyPassword} from '../../_password.js';
 
 export async function onRequestPost({request,env}){
  if(!sameOrigin(request))return reply({error:'Invalid origin'},403);
 
- if(!env.DB||!env.ADMIN_PASSWORD||!env.ADMIN_SECRET)
+ if(!env.DB||!passwordConfigured(env)||!env.ADMIN_SECRET)
   return reply({error:'Admin not configured'},503);
 
  const ip=request.headers.get('CF-Connecting-IP')||'unknown';
@@ -20,15 +21,7 @@ export async function onRequestPost({request,env}){
  const body=await safeJson(request);
  const candidate=typeof body?.password==='string'?body.password:'';
 
- // Password is a server-side secret; never expose it to client code.
- const a=new TextEncoder().encode(candidate);
- const b=new TextEncoder().encode(env.ADMIN_PASSWORD);
-
- let diff=a.length^b.length;
- for(let i=0;i<Math.max(a.length,b.length);i++)
-  diff|=(a[i]||0)^(b[i]||0);
-
- if(diff!==0){
+ if(!(await verifyPassword(candidate,env))){
   return reply({error:'Incorrect password'},401);
  }
 
