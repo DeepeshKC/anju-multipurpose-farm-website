@@ -5,6 +5,7 @@ import {passwordConfigured,verifyPassword} from '../../_password.js';
 export async function onRequestPost({request,env}){
  if(!sameOrigin(request))return reply({error:'Invalid origin'},403);
 
+ try {
  if(!env.DB||!passwordConfigured(env)||!env.ADMIN_SECRET)
   return reply({error:'Admin not configured'},503);
 
@@ -28,4 +29,8 @@ export async function onRequestPost({request,env}){
  await env.DB.prepare('DELETE FROM login_attempts WHERE ip=?').bind(ip).run();
 
  return reply({ok:true},200,{'set-cookie':await sessionCookie(env)});
+ } catch {
+  console.error('Admin login failed: internal authentication error');
+  return reply({error:'Authentication temporarily unavailable'},503);
+ }
 }
