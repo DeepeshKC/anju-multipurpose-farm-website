@@ -1,9 +1,9 @@
 const encoder = new TextEncoder();
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 const unhex = value => Uint8Array.from(value.match(/../g), x => parseInt(x, 16));
-export const ITERATIONS = 600000;
+export const ITERATIONS = 100000;
 export function validHash(value) {
-  return typeof value === 'string' && /^pbkdf2-sha256\$600000\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(value);
+  return typeof value === 'string' && /^pbkdf2-sha256\$100000\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(value);
 }
 async function derive(password, salt) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
