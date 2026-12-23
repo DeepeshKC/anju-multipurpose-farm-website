@@ -71,10 +71,10 @@ The admin interface is located at `/admin/`. Authorized editors can create, edit
 The server-side environment needs:
 
 - A **D1 binding named `DB`** with the schema in `migrations/0001_posts.sql` applied
-- An **`ADMIN_PASSWORD`** secret
+- An **`ADMIN_PASSWORD_HASH`** secret containing a PBKDF2-HMAC-SHA256 hash (100,000 iterations, 16-byte salt, 32-byte derived key) in the format `pbkdf2-sha256$100000$<32 lowercase hex salt characters>$<64 lowercase hex key characters>`
 - An **`ADMIN_SECRET`** secret for signing admin sessions
 
-Configure these in the Cloudflare Pages project settings. **Never commit actual passwords, secret values, or database credentials to GitHub.**
+Configure these in the Cloudflare Pages project settings. For this branch, use the `anju-farm-staging` project only; do not change production until separately approved. The login form accepts the original password, not the stored hash. Missing or malformed hashes fail closed; plaintext fallback is not supported. During migration, retain the old `ADMIN_PASSWORD` secret until hash-only staging login has been verified, then remove it from staging only with approval. **Never commit actual passwords, secret values, or database credentials to GitHub.**
 
 The interface is bilingual, but switching the interface language does **not** automatically translate the text of published articles.
 
