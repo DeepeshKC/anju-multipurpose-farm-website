@@ -19,13 +19,10 @@ function equal(a,b) {
   return diff===0;
 }
 export function passwordConfigured(env) {
-  return env.ADMIN_PASSWORD_HASH !== undefined ? validHash(env.ADMIN_PASSWORD_HASH) : !!env.ADMIN_PASSWORD;
+  return validHash(env.ADMIN_PASSWORD_HASH);
 }
 export async function verifyPassword(candidate,env) {
   if (!passwordConfigured(env) || typeof candidate !== 'string' || candidate.length > 4096) return false;
-  if (env.ADMIN_PASSWORD_HASH !== undefined) {
-    const [, , salt, expected] = env.ADMIN_PASSWORD_HASH.split('$');
-    return equal(await derive(candidate,unhex(salt)),unhex(expected));
-  }
-  return equal(encoder.encode(candidate),encoder.encode(env.ADMIN_PASSWORD));
+  const [, , salt, expected] = env.ADMIN_PASSWORD_HASH.split('$');
+  return equal(await derive(candidate,unhex(salt)),unhex(expected));
 }
