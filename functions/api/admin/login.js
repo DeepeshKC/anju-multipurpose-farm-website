@@ -6,8 +6,10 @@ export async function onRequestPost({request,env}){
  if(!sameOrigin(request))return reply({error:'Invalid origin'},403);
 
  try {
- if(!env.DB||!passwordConfigured(env)||!signingSecretConfigured(env))
-  return reply({error:'Admin not configured'},503);
+ if(!env.DB||!passwordConfigured(env)||!signingSecretConfigured(env)){
+  console.error('Admin login failed: invalid authentication configuration');
+  return reply({error:'Authentication temporarily unavailable'},503);
+ }
 
  const ip=request.headers.get('CF-Connecting-IP')||'unknown';
  const now=Math.floor(Date.now()/1000);
