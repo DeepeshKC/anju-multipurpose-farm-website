@@ -503,13 +503,13 @@ updateWordCount();
     const imageStatus = message => { $image('status').textContent = message; };
     const allowedImage = file => file && ['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) && file.size > 0 && file.size <= 10000000;
     async function mediaPost(url, body) {
-      const response = await fetch(url,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+      const response = await window.anjuAuth.request(url,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
       const data = await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
       return data;
     }
     async function loadMediaGallery(selectedId) {
-      const response = await fetch('/api/admin/media',{credentials:'same-origin'});
+      const response = await window.anjuAuth.request('/api/admin/media',{credentials:'same-origin'});
       const data = await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error || 'Could not load photographs');
       const gallery = $image('gallery'); gallery.replaceChildren();
@@ -740,6 +740,8 @@ updateWordCount();
         content: documentWithCover()
       });
     }
+
+    window.anjuAuth.registerDirtyCheck(() => !form.hidden && (saving || (savedEditorSnapshot !== null && currentEditorSnapshot() !== savedEditorSnapshot)));
 
     function recordEditorSnapshot() {
       savedEditorSnapshot = currentEditorSnapshot();
@@ -978,7 +980,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
     }
 
     async function getJSON(url) {
-      const response = await fetch(url, {
+      const response = await window.anjuAuth.request(url, {
         credentials: 'same-origin'
       });
 
@@ -1148,7 +1150,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
       showStatus(`Submitting Nepali translation for article #${id}...`);
 
       try {
-        const response = await fetch(
+        const response = await window.anjuAuth.request(
           `/api/admin/cms/translations/${id}/submit`,
           {
             method: 'POST',
@@ -1311,7 +1313,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
           `Approving Nepali revision #${currentRevision.revision_number}...`
         );
 
-        const response = await fetch(
+        const response = await window.anjuAuth.request(
           `/api/admin/cms/translations/${id}/approve`,
           {
             method: 'POST',
@@ -1434,7 +1436,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
           `#${currentRevision.revision_number}...`
         );
 
-        const response = await fetch(
+        const response = await window.anjuAuth.request(
           `/api/admin/cms/translations/${id}/request-changes`,
           {
             method: 'POST',
@@ -1530,7 +1532,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
       showStatus(`Publishing ${name} article #${id}...`);
 
       try {
-        const response = await fetch(endpoint, {
+        const response = await window.anjuAuth.request(endpoint, {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -1575,7 +1577,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
     async function loadTrash(){
       const list=document.getElementById('cms-trash-list');const message=document.getElementById('cms-trash-status');
       if(!list)return;
-      try{const response=await fetch('/api/admin/cms/trash',{credentials:'same-origin'});const data=await response.json();if(!response.ok)throw Error(data.error||'Unable to load trash');
+      try{const response=await window.anjuAuth.request('/api/admin/cms/trash',{credentials:'same-origin'});const data=await response.json();if(!response.ok)throw Error(data.error||'Unable to load trash');
         list.replaceChildren();message.textContent='';
         if(!data.articles?.length){const li=document.createElement('li');li.textContent='Trash is empty.';list.append(li);return;}
         for(const article of data.articles){const li=document.createElement('li');
@@ -1585,7 +1587,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
             const button=document.createElement('button');button.type='button';button.textContent=label;if(method==='DELETE')button.className='cms-danger';
             button.addEventListener('click',async()=>{
               if(!confirm(method==='DELETE'?`PERMANENTLY delete "${article.title}" and both translations? This cannot be undone.`:`Restore "${article.title}"?`))return;
-              button.disabled=true;try{const r=await fetch(`/api/admin/cms/trash/${article.id}`,{method,credentials:'same-origin'});const result=await r.json();if(!r.ok)throw Error(result.error||'Request failed');await loadTrash();await loadArticles();}catch(e){message.textContent=e.message;button.disabled=false;}
+              button.disabled=true;try{const r=await window.anjuAuth.request(`/api/admin/cms/trash/${article.id}`,{method,credentials:'same-origin'});const result=await r.json();if(!r.ok)throw Error(result.error||'Request failed');await loadTrash();await loadArticles();}catch(e){message.textContent=e.message;button.disabled=false;}
             });buttons.append(button);
           }li.append(heading,buttons);list.append(li);
         }
@@ -1662,7 +1664,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
                 const notes=action==='request_changes'?window.prompt('Required English review feedback:'):'';
                 if(action==='request_changes'&&!notes?.trim())return;
                 if(!window.confirm(`${label} for English article #${article.id}?`))return;
-                try{const response=await fetch(`/api/admin/cms/articles/${article.id}/review`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,notes})});const data=await response.json();if(!response.ok)throw Error(data.error||'Review failed');await loadArticles();showStatus(`English: ${data.status}`);}catch(e){showStatus(e.message,true)}
+                try{const response=await window.anjuAuth.request(`/api/admin/cms/articles/${article.id}/review`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,notes})});const data=await response.json();if(!response.ok)throw Error(data.error||'Review failed');await loadArticles();showStatus(`English: ${data.status}`);}catch(e){showStatus(e.message,true)}
               });item.appendChild(btn);
             };
             if(['draft','changes_requested'].includes(article.english_review_status||'draft'))englishReviewAction('submit','Submit English for Review');
@@ -1739,7 +1741,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
                 if (!window.confirm('Start a new Nepali draft? Existing published Nepali content stays live until a new revision is reviewed and published.')) return;
                 revise.disabled = true;
                 try {
-                  const response = await fetch(`/api/admin/cms/translations/${article.id}/start-revision`, {
+                  const response = await window.anjuAuth.request(`/api/admin/cms/translations/${article.id}/start-revision`, {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' }, body: '{}'
                   });
@@ -1918,7 +1920,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
           trashButton.addEventListener('click',async()=>{
             if(!confirm(`Move "${title}" (English and Nepali) to Trash? It will disappear from the public blog.`))return;
             trashButton.disabled=true;
-            try{const response=await fetch(`/api/admin/cms/trash/${article.id}`,{method:'POST',credentials:'same-origin'});
+            try{const response=await window.anjuAuth.request(`/api/admin/cms/trash/${article.id}`,{method:'POST',credentials:'same-origin'});
               const data=await response.json();if(!response.ok)throw Error(data.error||'Trash request failed');
               await loadArticles();await loadTrash();
             }catch(error){alert(error.message);trashButton.disabled=false;}
@@ -2029,7 +2031,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
           method = 'POST';
         }
 
-        const response = await fetch(url, {
+        const response = await window.anjuAuth.request(url, {
           method,
           credentials: 'same-origin',
           headers: {
@@ -2092,6 +2094,7 @@ ${previewCover(featured, language)}<div class="article">${content}</div></main><
     console.log('Anju Farm bilingual TipTap CMS initialized.');
 
   } catch (error) {
-    console.error('TipTap initialization failed:', error);
+    console.error('TipTap initialization failed.');
+    throw error;
   }
 }

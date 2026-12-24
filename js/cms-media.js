@@ -6,7 +6,7 @@ const inputs=['cms-media-alt-en','cms-media-alt-ne','cms-media-caption-en','cms-
 let selected=null,pending=null,items=[],offset=0,hasMore=false,query='',busy=false;
 let trashItems=[],trashOffset=0,trashMore=false;
 const status=(message)=>{$('cms-media-status').textContent=message;};
-async function request(url,method='GET',body){const r=await fetch(url,{method,credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);return data;}
+async function request(url,method='GET',body){const r=await window.anjuAuth.request(url,{method,credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);return data;}
 function validate(file){if(!file||!allowed.has(file.type)||file.size<1||file.size>10000000)throw Error('Choose a JPEG, PNG, WebP or AVIF photograph under 10 MB.');}
 function readFields(){return Object.fromEntries(fields.map((k,i)=>[k,$(inputs[i]).value.trim()]));}
 function fillFields(item){fields.forEach((k,i)=>{$(inputs[i]).value=item?.[k]||'';});}
