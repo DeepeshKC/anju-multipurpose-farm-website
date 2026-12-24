@@ -109,3 +109,11 @@ After updating public URLs or metadata, verify them on the permanent domain and 
 
 **Anju Multipurpose Agriculture Farm**  
 Basdol, Banepa–12, Kavrepalanchowk, Nepal
+
+### Session signing secret management
+
+`ADMIN_SECRET` must be a 64-character lowercase hexadecimal string generated with a cryptographically secure random source (256 random bits). Generate privately using `python -c "import secrets; print(secrets.token_hex(32))"`. Store only as an encrypted Cloudflare Pages secret in the intended project's environment. Never commit it, include it in frontend code, or paste it into support messages or logs. Format validation does not establish entropy; always use the random generator.
+
+For rotation or suspected exposure, generate a fresh secret, update only the intended environment, redeploy and verify that previous sessions are rejected and fresh login succeeds. Existing cookies signed with the previous secret become invalid on the updated deployment; historical deployments may retain old configuration and require separate access restrictions or retirement. Keep staging and production credentials distinct. If the password is exposed, also reset its hash using the approved password generator. Do not restore compromised secrets. If configuration is lost, generate a replacement rather than attempting to recover a plaintext secret. Keep local credentials outside the repository; ignore rules do not remove previously tracked files or history. Review staged changes before committing.
+
+Invalid signing configuration prevents login and session issuance. Session verification failures reject authentication and log a generic message without exception details. No password or signing secret values should appear in logs.
