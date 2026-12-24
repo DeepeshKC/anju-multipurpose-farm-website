@@ -1,12 +1,12 @@
 
-import {reply,sameOrigin,safeJson,sessionCookie} from '../../_shared.js';
+import {reply,sameOrigin,safeJson,sessionCookie,signingSecretConfigured} from '../../_shared.js';
 import {passwordConfigured,verifyPassword} from '../../_password.js';
 
 export async function onRequestPost({request,env}){
  if(!sameOrigin(request))return reply({error:'Invalid origin'},403);
 
  try {
- if(!env.DB||!passwordConfigured(env)||!env.ADMIN_SECRET)
+ if(!env.DB||!passwordConfigured(env)||!signingSecretConfigured(env))
   return reply({error:'Admin not configured'},503);
 
  const ip=request.headers.get('CF-Connecting-IP')||'unknown';
